@@ -1,13 +1,12 @@
 .PHONY: help platform-dev deps types test conformance drift ci bundle typecheck gates clean-tags
 
-# The program tuple this app builds/tests against (AD-31/AD-34). v1.1.0 is the
-# current surface.window appearance patch
-# (`createAppearance`/`createAppearanceRefreshHandler`); v0.12.0 is the contracts
-# tuple that adds the required `surface.window` role while keeping the v3
-# generation plane and `appearance-refresh <genHash>`.
+# The program tuple this app builds/tests against (AD-31/AD-34). v1.8.1 is the
+# surface-aware live icon source and the icon-consumer declaration contract;
+# v0.12.0 is the contracts tuple that adds the required `surface.window` role
+# while keeping the v3 generation plane and `appearance-refresh <genHash>`.
 # Both are LOCAL-ONLY in this run: local gates symlink them from .dev/
 # (gitignored), CI checks out the tags explicitly once published.
-AGS_PLATFORM_VERSION := v1.1.0
+AGS_PLATFORM_VERSION := v1.8.1
 CONTRACTS_VERSION := v0.12.0
 AGS_PLATFORM_REPO := https://github.com/RandomGenericUsername/ags-platform.git
 AGS_PLATFORM_DEV ?=
@@ -25,8 +24,8 @@ help:
 	@echo "make ci           stock-runner gate: test + conformance"
 	@echo "make gates        all local gates: test + conformance + bundle + typecheck"
 	@echo ""
-	@echo "Local-only v1.1.0 platform / v0.12.0 contracts tuple: put checkouts/symlinks at"
-	@echo "  .dev/ags-platform/v1.1.0  (or AGS_PLATFORM_DEV=/path/to/ags-platform)"
+	@echo "Local-only v1.8.1 platform / v0.12.0 contracts tuple: put checkouts/symlinks at"
+	@echo "  .dev/ags-platform/v1.8.1  (or AGS_PLATFORM_DEV=/path/to/ags-platform)"
 	@echo "and a contracts checkout at ../contracts (or set CONTRACTS_ROOT)."
 
 # The platform shortcut. It MUST point outside node_modules: Node refuses to
@@ -78,8 +77,8 @@ types:
 # modules; nothing reachable imports `gi://*` or `ags/*`.
 test: platform-dev
 	@command -v node >/dev/null || { echo "FAIL: test: node is not on PATH" >&2; exit 1; }
-	@echo "==> test: node --test tests/unit.test.mjs tests/theme-roles.test.mjs tests/validation/appearance-migration.test.mjs"
-	node --test tests/unit.test.mjs tests/theme-roles.test.mjs tests/validation/appearance-migration.test.mjs
+	@echo "==> test: node --test tests/unit.test.mjs tests/theme-roles.test.mjs tests/validation/appearance-migration.test.mjs tests/icon-consumers.test.mjs"
+	node --test tests/unit.test.mjs tests/theme-roles.test.mjs tests/validation/appearance-migration.test.mjs tests/icon-consumers.test.mjs
 
 # Manifest/handler/template conformance. The platform's own checkAppRepo gate
 # plus the app-specific identity, refresh and namespace assertions.
@@ -116,6 +115,10 @@ bundle: platform-dev
 # and count the AGS runtime's own /usr/share/ags/js errors (machine/GIR
 # dependent) and the external platform unit's (AD-17: its own repo gates it).
 typecheck: deps types platform-dev
+	# `deps` may run AFTER the shared platform-dev node when `make gates` visits
+	# test/conformance first; npm prunes the extraneous symlink. Re-link it here
+	# so a fresh worktree's gate is not order-dependent.
+	@[ -f node_modules/ags-platform/index.ts ] || $(MAKE) --no-print-directory platform-dev
 	@[ -d "@girs" ] || { echo "FAIL: typecheck: @girs missing after types" >&2; exit 1; }
 	@[ -x node_modules/.bin/tsc ] || { echo "FAIL: typecheck: typescript missing after deps" >&2; exit 1; }
 	@[ -f node_modules/ags-platform/index.ts ] || { echo "FAIL: typecheck: platform link missing" >&2; exit 1; }

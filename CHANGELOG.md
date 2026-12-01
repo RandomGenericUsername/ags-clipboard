@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — surface-aware icon resolution + consumer declaration
+
+- `uiIcon` now resolves through the platform's surface-aware live source:
+  `runtimeResolveVariant("ui", "solid", variant)` instead of the pre-surface
+  two-argument `registryProvider.resolve("ui", variant)`. Under platform v1.8.1
+  the two-argument call answered `null`, so every themed `ui-*` glyph silently
+  fell back to its stock symbolic name; the symbolic fallback is unchanged and
+  still covers the names `ui` does not carry (`pin`, `settings`, `copy`, `trash`,
+  `external`, `play`, `pause`, `down`).
+- Add `icon-consumers.yaml`: this app's declaration for the platform consumer
+  contract (`id: clipboard`, `surfaces: [solid]`, group `ui` painted in the
+  window). Validated by the new `tests/icon-consumers.test.mjs` gate.
+- Bump the local/CI `ags-platform` pin from `v1.1.0` to `v1.8.1`. `contracts`
+  stays `v0.12.0`.
+- `make typecheck` re-links the gitignored `node_modules/ags-platform` shortcut
+  after `deps` (npm prunes the extraneous symlink), so a fresh worktree's
+  `make gates` is no longer order-dependent.
+
 ## v0.7.4 — 2026-11-26
 
 - Compact text/code cards now show content previews instead of only the first

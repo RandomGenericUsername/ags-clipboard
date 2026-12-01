@@ -109,12 +109,12 @@ the in-page `.clipboard-settings` panel over a full-window catcher, not a
 
 ## Local development
 
-The program tuple is `ags-platform` `v1.1.0` / `contracts` `v0.12.0` /
+The program tuple is `ags-platform` `v1.8.1` / `contracts` `v0.12.0` /
 `dotfiles-assets` `v0.12.0`. Those tags are local-only in this run; the local
 gates use a gitignored symlink under `.dev/`.
 
 ```sh
-ln -s ../../../ags-platform .dev/ags-platform/v1.1.0   # or use AGS_PLATFORM_DEV
+ln -s ../../../ags-platform .dev/ags-platform/v1.8.1   # or use AGS_PLATFORM_DEV
 make test          # pure unit + palette-role tests (Node only)
 make conformance   # manifest + handler + template gate
 make drift         # shared event client <-> contracts drift gate

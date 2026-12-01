@@ -58,9 +58,15 @@ no self-hosted runner and no CI secret dependency.
 - `make bundle` — LOCAL: `ags bundle app.tsx build/ags-clipboard.js`.
 - `make gates` — all of the above.
 
-The program tuple is `ags-platform` v1.1.0 / `contracts` v0.12.0, local-only in
+The program tuple is `ags-platform` v1.8.1 / `contracts` v0.12.0, local-only in
 this run. `.dev/` is gitignored; never commit a fetched platform,
 `node_modules/`, `@girs/`, generated `tsconfig.json` or bundle output.
+
+Icons come from the live runtime source, not the vendored registry:
+`ui/ItemCard.tsx`'s `uiIcon` resolves every variant through
+`runtimeResolveVariant("ui", "solid", variant)` (`ui` serves that surface only).
+`icon-consumers.yaml` is this repo's icon-usage declaration for the platform
+consumer contract; `tests/icon-consumers.test.mjs` reads and cross-checks it.
 
 ## 5. Release
 
