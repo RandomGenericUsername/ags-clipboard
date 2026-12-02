@@ -21,7 +21,7 @@
 - [REQ-009-clipboard-card-modes/ticket.md](./REQ-009-clipboard-card-modes/ticket.md) — Card-stage clipboard: full card deck + compact strip (supersedes REQ-005) | `done` | links: worktree `.worktrees/REQ-009/`, branch `ticket/REQ-009-clipboard-card-modes`; released as v0.7.0; patch v0.7.1
 - [REQ-010-dev-pin-parity/ticket.md](./REQ-010-dev-pin-parity/ticket.md) — Refresh the local pin tuple to ags-platform v1.1.0 / contracts v0.12.0 | `done` | links: worktree `.worktrees/REQ-010/`, branch `ticket/REQ-010-dev-pin-parity`
 - [REQ-011-icon-consumers/ticket.md](./REQ-011-icon-consumers/ticket.md) — Resolve the ui glyphs on the solid surface and declare icon usage | `done` | links: worktree `.worktrees/REQ-011/`, branch `ticket/REQ-011-icon-consumers`, tag `v0.7.5`
-- [REQ-012-icon-consumer-manifest/ticket.md](./REQ-012-icon-consumer-manifest/ticket.md) — Adopt the consumer manifest: slot-bound ui icons and a YAML to JSON build bridge | `in-progress` | links: worktree `.worktrees/REQ-012/`, branch `ticket/REQ-012-icon-consumer-manifest`
+- [REQ-012-icon-consumer-manifest/ticket.md](./REQ-012-icon-consumer-manifest/ticket.md) — Adopt the consumer manifest: slot-bound ui icons and a YAML to JSON build bridge | `done` | links: worktree `.worktrees/REQ-012/`, branch `ticket/REQ-012-icon-consumer-manifest`, tag `v0.7.6`
 
 ## Bugs
 
