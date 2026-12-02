@@ -109,15 +109,17 @@ the in-page `.clipboard-settings` panel over a full-window catcher, not a
 
 ## Local development
 
-The program tuple is `ags-platform` `v1.8.1` / `contracts` `v0.12.0` /
-`dotfiles-assets` `v0.12.0`. Those tags are local-only in this run; the local
+The program tuple is `ags-platform` `v1.9.0` / `contracts` `v0.12.0` /
+`dotfiles-assets` `v1.5.0`. Those tags are local-only in this run; the local
 gates use a gitignored symlink under `.dev/`.
 
 ```sh
-ln -s ../../../ags-platform .dev/ags-platform/v1.8.1   # or use AGS_PLATFORM_DEV
+ln -s ../../../ags-platform .dev/ags-platform/v1.9.0   # or use AGS_PLATFORM_DEV
 make test          # pure unit + palette-role tests (Node only)
 make conformance   # manifest + handler + template gate
 make drift         # shared event client <-> contracts drift gate
+make consumer      # icon-consumer.yaml -> icon-consumer.json + registry
+make consumer-check  # fail when the generated consumer artifacts are stale
 make typecheck     # LOCAL desktop stack: ags + GIR declarations
 make bundle        # LOCAL: `ags bundle app.tsx build/ags-clipboard.js`
 make gates         # all of the above
@@ -139,8 +141,11 @@ ags request toggle -i clipboard
 ```text
 app.tsx                  AGS entry point (instance clipboard)
 app.manifest.json        identity tuple
-lib/                     pure models, history access, refresh core
+lib/                     pure models, history access, refresh core, consumer model
 ui/                      ClipboardWindow, ItemCard, Preview
+icon-consumer.yaml       authored consumer manifest (doc 118 §4)
+icon-consumer.json       generated manifest the app imports
+consumer-registry.json   generated state/value/condition/action registry
 tests/                   pure unit + manifest/handler/template conformance
 tickets/                 LIFECYCLE, INDEX, _template, this repo's tickets
 scripts/worktree-guard.sh

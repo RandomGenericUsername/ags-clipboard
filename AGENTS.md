@@ -58,15 +58,20 @@ no self-hosted runner and no CI secret dependency.
 - `make bundle` — LOCAL: `ags bundle app.tsx build/ags-clipboard.js`.
 - `make gates` — all of the above.
 
-The program tuple is `ags-platform` v1.8.1 / `contracts` v0.12.0, local-only in
+The program tuple is `ags-platform` v1.9.0 / `contracts` v0.12.0, local-only in
 this run. `.dev/` is gitignored; never commit a fetched platform,
 `node_modules/`, `@girs/`, generated `tsconfig.json` or bundle output.
 
-Icons come from the live runtime source, not the vendored registry:
-`ui/ItemCard.tsx`'s `uiIcon` resolves every variant through
-`runtimeResolveVariant("ui", "solid", variant)` (`ui` serves that surface only).
-`icon-consumers.yaml` is this repo's icon-usage declaration for the platform
-consumer contract; `tests/icon-consumers.test.mjs` reads and cross-checks it.
+Icons come from the live runtime source, not the vendored registry. This app
+authors ONE `icon-consumer.yaml` (doc 118 §4): the manifest owns the
+`clipboard-window` panel and its `clipboard-kinds` (`ui`, `solid`, state
+`kindKey`) and `clipboard-search` (`variant: search`) slots. `make consumer`
+builds `icon-consumer.json` + `consumer-registry.json` from it with python3 +
+PyYAML (the app ships no YAML parser), `make consumer-check` fails on drift, and
+`ui/ItemCard.tsx` resolves every glyph through the slot lookup
+(`lib/consumer.ts`, `lib/consumer-model.ts`) instead of naming the group or
+surface. `tests/icon-consumers.test.mjs` validates the manifest, the corpus
+facts, the registry names, `kindKey` and the slot lookup.
 
 ## 5. Release
 
