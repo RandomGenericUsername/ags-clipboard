@@ -3,6 +3,13 @@ import Gdk from "gi://Gdk?version=4.0"
 import GdkPixbuf from "gi://GdkPixbuf?version=2.0"
 import type { ClipboardItem, ItemKind } from "../lib/clipboard-types"
 import { runtimeResolveVariant } from "ags-platform/adapters/icon-runtime"
+import { CONSUMER_MANIFEST } from "../lib/consumer"
+import {
+  resolveSlotSize,
+  resolveSlotState,
+  resolveSlotVariant,
+  resolveSlotVariantName,
+} from "../lib/consumer-model"
 import { Preview } from "./Preview"
 
 //: Stock symbolic fallbacks (used only until the themed `ui-*.svg` renders).
@@ -47,17 +54,15 @@ function iconTexture(path: string, size: number): Gdk.Texture {
   return texture
 }
 
-/**
- * Shared UI glyph from the themed `ui` group (ITR-rendered, palette-tinted),
- * falling back to a stock symbolic icon until the render exists.
- */
-export function uiIcon(variant: string, size = 18): Gtk.Widget {
-  // The live runtime source (spine AD-4/AD-7/AD-16): `ui` is a `solid` group in
-  // the corpus, so the glyph is resolved on that surface. A `null` answer (no
-  // art for the variant, a bare desktop, an unwritten runtime manifest, or one
-  // of the symbolic-only names below that `ui` does not carry) falls through to
-  // the stock symbolic fallback.
-  const path = runtimeResolveVariant("ui", "solid", variant)
+//: The manifest slots the overlay draws from. Group/surface/size are bound in
+//: `icon-consumer.yaml`; the call sites only name a slot and (where dynamic) a
+//: kind or glyph variant.
+const KIND_SLOT = "clipboard-kinds"
+const SEARCH_SLOT = "clipboard-search"
+const DEFAULT_UI_ICON = resolveSlotSize(CONSUMER_MANIFEST, KIND_SLOT)
+
+/** Paint one resolved `ui` artifact, or the stock symbolic fallback. */
+function buildUiIcon(variant: string, path: string | null, size: number): Gtk.Widget {
   if (path !== null) {
     try {
       const picture = Gtk.Picture.new_for_paintable(iconTexture(path, size))
@@ -78,6 +83,31 @@ export function uiIcon(variant: string, size = 18): Gtk.Widget {
   fallback.set_halign(Gtk.Align.CENTER)
   fallback.set_valign(Gtk.Align.CENTER)
   return fallback
+}
+
+/**
+ * The kind glyph: the manifest's dynamic `clipboard-kinds` slot. The slot's
+ * registered `kindKey` state function maps the item kind to the `ui` variant.
+ */
+export function kindIcon(kind: string, size = DEFAULT_UI_ICON): Gtk.Widget {
+  const path = resolveSlotState(CONSUMER_MANIFEST, KIND_SLOT, kind, runtimeResolveVariant)
+  return buildUiIcon(kind, path, size)
+}
+
+/**
+ * Shared UI glyph from the themed `ui` group (ITR-rendered, palette-tinted),
+ * falling back to a stock symbolic icon until the render exists.
+ *
+ * The group and surface come from the manifest slots, never a call-site string.
+ * `search` uses its own literal-variant slot; the remaining generic glyphs
+ * reuse the kind slot's `ui`/`solid` address with their own variant name.
+ */
+export function uiIcon(variant: string, size = DEFAULT_UI_ICON): Gtk.Widget {
+  const path =
+    variant === "search"
+      ? resolveSlotVariant(CONSUMER_MANIFEST, SEARCH_SLOT, runtimeResolveVariant)
+      : resolveSlotVariantName(CONSUMER_MANIFEST, KIND_SLOT, variant, runtimeResolveVariant)
+  return buildUiIcon(variant, path, size)
 }
 
 //: Header fills and their matching Material `on_*` ink live entirely in
@@ -158,7 +188,7 @@ export function ItemHead(item: ClipboardItem, options: HeadOptions = {}): Gtk.Ce
     badge.set_valign(Gtk.Align.CENTER)
     headStart.append(badge)
   }
-  headStart.append(uiIcon(item.kind, options.stage ? 20 : 18))
+  headStart.append(kindIcon(item.kind, options.stage ? 20 : 18))
   const dot = new Gtk.Box()
   dot.add_css_class("clipboard-type-dot")
   dot.add_css_class(`kind-${item.kind}`)
