@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — runtime consumer manifest (ags-platform v1.9.1)
+
+- Load the per-app consumer manifest from the live runtime projection
+  (`<XDG_DATA_HOME>/dotfiles/icon-consumers/clipboard.json`) through
+  `ags-platform/adapters/consumer-runtime`, with the bundled
+  `icon-consumer.json` as the always-available fallback. A missing runtime file
+  is silent; an invalid one falls back with one warning.
+- Guard the loaded manifest's state/value/condition/action names against the
+  app registry (`lintConsumerNames`). A runtime manifest naming code this app
+  does not register falls back to the bundled manifest with a warning instead of
+  half-rendering the overlay icons.
+- Bump the local/CI `ags-platform` pin from `v1.9.0` to `v1.9.1`. `contracts`
+  stays `v0.12.0`.
+- `tests/consumer-runtime.test.mjs` covers runtime-preferred, missing → bundled,
+  invalid → bundled with a warning, unregistered names → bundled with a warning,
+  and slot resolution from the selected manifest.
+
 ## Unreleased — consumer manifest (doc 118 §4)
 
 - Replace the retired `icon-consumers.yaml` declaration with ONE authored
